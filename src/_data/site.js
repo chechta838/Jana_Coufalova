@@ -8,5 +8,8 @@ export default {
     // Google Ads (placená reklama, agentura Dantoa) – načte se spolu s Analytics až po souhlasu s cookies.
     // Konverze "Submit lead form" se odešle po úspěšném odeslání formuláře.
     adsId: "AW-18559647507",
+    // Google Tag Manager od agentury – načítá se na každé stránce hned za <head>,
+    // jeho značky se řídí souhlasem s cookies (Google Consent Mode v2).
+    gtmId: "GTM-PNRXXD9M",
     adsConversion: "AW-18559647507/DZZ3CKWSpb8dEJP-9pFF",
 };

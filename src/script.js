@@ -115,8 +115,10 @@ document.addEventListener('DOMContentLoaded', () => {
             script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
             document.head.appendChild(script);
             window.dataLayer = window.dataLayer || [];
-            window.gtag = function () { window.dataLayer.push(arguments); };
-            window.gtag('js', new Date());
+            if (typeof window.gtag !== 'function') {
+                window.gtag = function () { window.dataLayer.push(arguments); };
+                window.gtag('js', new Date());
+            }
             window.gtag('config', gaId);
             if (adsId) window.gtag('config', adsId);
         };
@@ -140,6 +142,13 @@ document.addEventListener('DOMContentLoaded', () => {
             cookieBanner.hidden = true;
         };
 
+        // Google Consent Mode v2 – předá volbu i značkám v Google Tag Manageru
+        const updateConsentMode = (granted) => {
+            if (typeof window.gtag !== 'function') return;
+            const v = granted ? 'granted' : 'denied';
+            window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
+        };
+
         const consent = readConsent();
         if (consent === 'granted') {
             loadAnalytics();
@@ -149,6 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         cookieBanner.querySelector('[data-consent="accept"]').addEventListener('click', () => {
             saveConsent('granted');
+            updateConsentMode(true);
             hideBanner();
             loadAnalytics();
         });
@@ -156,6 +166,7 @@ document.addEventListener('DOMContentLoaded', () => {
         cookieBanner.querySelector('[data-consent="reject"]').addEventListener('click', () => {
             const wasGranted = readConsent() === 'granted';
             saveConsent('denied');
+            updateConsentMode(false);
             hideBanner();
             removeAnalyticsCookies();
             // Už načtené měření nejde zastavit jinak než novým načtením stránky
@@ -223,6 +234,10 @@ document.addEventListener('DOMContentLoaded', () => {
                         obrat: form.querySelector('[name="obrat"]')?.value || ''
                     });
                 }
+
+                // Událost pro Google Tag Manager (spouštěč „form_odeslan“ v GTM)
+                window.dataLayer = window.dataLayer || [];
+                window.dataLayer.push({ event: 'form_odeslan', form_name: formName });
 
                 // Konverze pro Google Ads (jen se souhlasem s cookies)
                 if (typeof window.gtag === 'function' && window.adsConversion) {

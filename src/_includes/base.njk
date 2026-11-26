@@ -1,6 +1,33 @@
 {% from "icon.njk" import icon %}<!DOCTYPE html>
 <html lang="cs">
 <head>
+{% if site.gtmId %}
+    <!-- Google Consent Mode v2: bez souhlasu jsou cookies zakázané, po kliknutí na „Přijmout“ se povolí -->
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('consent', 'default', {
+            ad_storage: 'denied',
+            ad_user_data: 'denied',
+            ad_personalization: 'denied',
+            analytics_storage: 'denied',
+            wait_for_update: 500
+        });
+        try {
+            if (localStorage.getItem('cookie-consent') === 'granted') {
+                gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
+            }
+        } catch (e) {}
+        gtag('js', new Date());
+    </script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','{{ site.gtmId }}');</script>
+    <!-- End Google Tag Manager -->
+{% endif %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ (title + " | JRC Consult") if title else "JRC Consult s.r.o. | Účetní a daňová kancelář s garancí daňového poradce" }}</title>
@@ -19,6 +46,12 @@
     <link rel="stylesheet" href="/style.css">
 </head>
 <body class="{{ 'page-sub' if title else 'page-home' }}">
+{% if site.gtmId %}
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ site.gtmId }}"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+{% endif %}
     <a class="skip-link" href="#obsah">Přeskočit na obsah</a>
 
     <!-- Horní lišta -->
