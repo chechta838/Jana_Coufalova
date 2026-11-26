@@ -96,6 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (cookieBanner) {
         const gaId = cookieBanner.dataset.gaId;
+        const adsId = cookieBanner.dataset.adsId;
+        window.adsConversion = cookieBanner.dataset.adsConversion || '';
         const CONSENT_KEY = 'cookie-consent';
 
         const readConsent = () => {
@@ -116,12 +118,13 @@ document.addEventListener('DOMContentLoaded', () => {
             window.gtag = function () { window.dataLayer.push(arguments); };
             window.gtag('js', new Date());
             window.gtag('config', gaId);
+            if (adsId) window.gtag('config', adsId);
         };
 
         const removeAnalyticsCookies = () => {
             const host = location.hostname;
             const domains = ['', host, '.' + host, '.' + host.split('.').slice(-2).join('.')];
-            document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(name => name.startsWith('_ga')).forEach(name => {
+            document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(name => /^(_ga|_gcl)/.test(name)).forEach(name => {
                 domains.forEach(domain => {
                     document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + (domain ? '; domain=' + domain : '');
                 });
@@ -218,6 +221,15 @@ document.addEventListener('DOMContentLoaded', () => {
                         form_name: formName,
                         sluzba: form.querySelector('[name="sluzba"]')?.value || '',
                         obrat: form.querySelector('[name="obrat"]')?.value || ''
+                    });
+                }
+
+                // Konverze pro Google Ads (jen se souhlasem s cookies)
+                if (typeof window.gtag === 'function' && window.adsConversion) {
+                    window.gtag('event', 'conversion', {
+                        send_to: window.adsConversion,
+                        value: 1.0,
+                        currency: 'CZK'
                     });
                 }
 

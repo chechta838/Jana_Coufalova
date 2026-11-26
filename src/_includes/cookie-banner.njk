@@ -1,9 +1,9 @@
 {% if site.gaId %}
     <!-- Souhlas s cookies – Google Analytics se načte až po kliknutí na „Přijmout“ -->
-    <div class="cookie-banner" id="cookieBanner" data-ga-id="{{ site.gaId }}" role="dialog" aria-label="Souhlas s cookies" hidden>
+    <div class="cookie-banner" id="cookieBanner" data-ga-id="{{ site.gaId }}" data-ads-id="{{ site.adsId }}" data-ads-conversion="{{ site.adsConversion }}" role="dialog" aria-label="Souhlas s cookies" hidden>
         <div class="cb-text">
             <strong>Používáme cookies</strong>
-            <p>Rádi bychom měřili návštěvnost webu pomocí Google Analytics, abychom ho mohli zlepšovat. Analytické cookies použijeme jen s vaším souhlasem. <a href="/cookies/">Více informací</a></p>
+            <p>Rádi bychom měřili návštěvnost webu pomocí Google Analytics a úspěšnost naší reklamy přes Google Ads. Analytické a reklamní cookies použijeme jen s vaším souhlasem. <a href="/cookies/">Více informací</a></p>
         </div>
         <div class="cb-actions">
             <button type="button" class="btn cb-btn cb-reject" data-consent="reject">Odmítnout</button>
