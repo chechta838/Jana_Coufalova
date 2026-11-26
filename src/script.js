@@ -91,36 +91,17 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Souhlas s cookies a Google Analytics (načte se až po souhlasu)
+    // Souhlas s cookies – Google tag i Tag Manager se řídí volbou návštěvníka (Consent Mode v2)
     const cookieBanner = document.getElementById('cookieBanner');
 
     if (cookieBanner) {
-        const gaId = cookieBanner.dataset.gaId;
-        const adsId = cookieBanner.dataset.adsId;
-        window.adsConversion = cookieBanner.dataset.adsConversion || '';
         const CONSENT_KEY = 'cookie-consent';
 
         const readConsent = () => {
             try { return localStorage.getItem(CONSENT_KEY); } catch (e) { return null; }
         };
         const saveConsent = (value) => {
-            try { localStorage.setItem(CONSENT_KEY, value); } catch (e) { /* prohlížeč úložiště nepovoluje */ }
-        };
-
-        const loadAnalytics = () => {
-            if (window.gaLoaded) return;
-            window.gaLoaded = true;
-            const script = document.createElement('script');
-            script.async = true;
-            script.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gaId);
-            document.head.appendChild(script);
-            window.dataLayer = window.dataLayer || [];
-            if (typeof window.gtag !== 'function') {
-                window.gtag = function () { window.dataLayer.push(arguments); };
-                window.gtag('js', new Date());
-            }
-            window.gtag('config', gaId);
-            if (adsId) window.gtag('config', adsId);
+            try { localStorage.setItem(CONSENT_KEY, value); } catch (e) { }
         };
 
         const removeAnalyticsCookies = () => {
@@ -149,28 +130,19 @@ document.addEventListener('DOMContentLoaded', () => {
             window.gtag('consent', 'update', { ad_storage: v, ad_user_data: v, ad_personalization: v, analytics_storage: v });
         };
 
-        const consent = readConsent();
-        if (consent === 'granted') {
-            loadAnalytics();
-        } else if (!consent) {
-            showBanner();
-        }
+        if (!readConsent()) showBanner();
 
         cookieBanner.querySelector('[data-consent="accept"]').addEventListener('click', () => {
             saveConsent('granted');
             updateConsentMode(true);
             hideBanner();
-            loadAnalytics();
         });
 
         cookieBanner.querySelector('[data-consent="reject"]').addEventListener('click', () => {
-            const wasGranted = readConsent() === 'granted';
             saveConsent('denied');
             updateConsentMode(false);
             hideBanner();
             removeAnalyticsCookies();
-            // Už načtené měření nejde zastavit jinak než novým načtením stránky
-            if (wasGranted && window.gaLoaded) location.reload();
         });
 
         document.querySelectorAll('[data-cookie-settings]').forEach(link => {
@@ -226,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error('Odeslání se nezdařilo: ' + res.status);
                 }
 
-                // Konverze pro Google Analytics (odešle se jen se souhlasem s cookies)
+                // Konverze pro Google Analytics
                 if (typeof window.gtag === 'function') {
                     window.gtag('event', 'generate_lead', {
                         form_name: formName,
@@ -239,10 +211,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.dataLayer = window.dataLayer || [];
                 window.dataLayer.push({ event: 'form_odeslan', form_name: formName });
 
-                // Konverze pro Google Ads (jen se souhlasem s cookies)
-                if (typeof window.gtag === 'function' && window.adsConversion) {
+                // Konverze pro Google Ads – kód od agentury (Submit lead form)
+                const adsConversion = document.body.dataset.adsConversion;
+                if (typeof window.gtag === 'function' && adsConversion) {
                     window.gtag('event', 'conversion', {
-                        send_to: window.adsConversion,
+                        send_to: adsConversion,
                         value: 1.0,
                         currency: 'CZK'
                     });

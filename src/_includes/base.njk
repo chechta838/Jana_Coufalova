@@ -1,7 +1,8 @@
 {% from "icon.njk" import icon %}<!DOCTYPE html>
 <html lang="cs">
 <head>
-{% if site.gtmId %}
+    <meta charset="UTF-8">
+{% if site.gaId %}
     <!-- Google Consent Mode v2: bez souhlasu jsou cookies zakázané, po kliknutí na „Přijmout“ se povolí -->
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -18,8 +19,16 @@
                 gtag('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted' });
             }
         } catch (e) {}
-        gtag('js', new Date());
     </script>
+    <!-- Google tag (gtag.js) – Google Analytics + Google Ads -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ site.adsId or site.gaId }}"></script>
+    <script>
+        gtag('js', new Date());
+        gtag('config', '{{ site.gaId }}');
+        {% if site.adsId %}gtag('config', '{{ site.adsId }}');{% endif %}
+    </script>
+{% endif %}
+{% if site.gtmId %}
     <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
     new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -28,7 +37,6 @@
     })(window,document,'script','dataLayer','{{ site.gtmId }}');</script>
     <!-- End Google Tag Manager -->
 {% endif %}
-    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ (title + " | JRC Consult") if title else "JRC Consult s.r.o. | Účetní a daňová kancelář s garancí daňového poradce" }}</title>
     <meta name="description" content="{{ perex or site.description }}">
@@ -45,7 +53,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/style.css">
 </head>
-<body class="{{ 'page-sub' if title else 'page-home' }}">
+<body class="{{ 'page-sub' if title else 'page-home' }}"{% if site.adsConversion %} data-ads-conversion="{{ site.adsConversion }}"{% endif %}>
 {% if site.gtmId %}
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ site.gtmId }}"

@@ -19,6 +19,26 @@ export default function (eleventyConfig) {
 
     eleventyConfig.addFilter("limit", (arr, n) => arr.slice(0, n));
 
+    // Ve výsledném webu nechceme komentáře (poznámky zůstávají jen ve zdrojových souborech)
+    const bezPrazdnychRadku = (t) => t.replace(/[ \t]+$/gm, "").replace(/\n{3,}/g, "\n\n");
+
+    eleventyConfig.addTransform("bez-komentaru", function (content) {
+        if (!(this.page.outputPath || "").endsWith(".html")) return content;
+        return bezPrazdnychRadku(content.replace(/<!--[\s\S]*?-->/g, ""));
+    });
+
+    eleventyConfig.on("eleventy.after", async ({ dir }) => {
+        const fs = await import("node:fs/promises");
+        const vycisti = async (soubor, uprava) => {
+            const cesta = `${dir.output}/${soubor}`;
+            const text = await fs.readFile(cesta, "utf8");
+            await fs.writeFile(cesta, bezPrazdnychRadku(uprava(text)));
+        };
+        // JS: jen řádky, které obsahují pouze komentář (adresy https:// zůstanou nedotčené)
+        await vycisti("script.js", (t) => t.replace(/^[ \t]*\/\/.*\n/gm, ""));
+        await vycisti("style.css", (t) => t.replace(/\/\*[\s\S]*?\*\//g, ""));
+    });
+
     return {
         dir: { input: "src", output: "_site" },
         templateFormats: ["njk", "md"],
